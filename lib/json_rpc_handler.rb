@@ -80,7 +80,7 @@ module JsonRpcHandler
     params = request[:params]
 
     unless valid_params? params
-      return error_response id:, error: {
+      return error_response id: id, error: {
         code: ErrorCode::InvalidParams,
         message: 'Invalid params',
         data: 'Method parameters must be an array or an object or null',
@@ -91,7 +91,7 @@ module JsonRpcHandler
       method = method_finder.call method_name
 
       if method.nil?
-        return error_response id:, error: {
+        return error_response id: id, error: {
           code: ErrorCode::MethodNotFound,
           message: 'Method not found',
           data: method_name,
@@ -100,9 +100,9 @@ module JsonRpcHandler
 
       result = method.call params
 
-      success_response id:, result:
+      success_response id: id, result: result
     rescue StandardError => e
-      error_response id:, error: {
+      error_response id: id, error: {
         code: ErrorCode::InternalError,
         message: 'Internal error',
         data: e.message,
@@ -129,8 +129,8 @@ module JsonRpcHandler
   def success_response(id:, result:)
     {
       jsonrpc: Version::V2_0,
-      id:,
-      result:,
+      id: id,
+      result: result,
     } unless id.nil?
   end
 
